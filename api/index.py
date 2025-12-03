@@ -168,7 +168,7 @@ def get_outlook(btc_change: float, eth_change: float) -> str:
 
 
 def generate_analysis(btc_price: float, eth_price: float) -> str:
-    """Generate comprehensive market analysis."""
+    """Generate comprehensive market analysis in HTML format."""
     btc_change, btc_class = estimate_movement()
     eth_change, eth_class = estimate_movement()
 
@@ -180,47 +180,49 @@ def generate_analysis(btc_price: float, eth_price: float) -> str:
     btc_dollar_change = btc_price * (btc_change / 100)
     eth_dollar_change = eth_price * (eth_change / 100)
 
-    analysis = f"""# Market Movement Summary (BTC / ETH)
+    analysis = f"""<h1>Market Movement Summary (BTC / ETH)</h1>
 
-### **Bitcoin (BTC)**
-Current: ${btc_price:,.2f}
-Estimated 10-min Change: {btc_change:+.2f}% (~${abs(btc_dollar_change):,.0f})
-Classification: **{btc_class.capitalize()}**
+<h2>Bitcoin (BTC)</h2>
+<p><strong>Current:</strong> ${btc_price:,.2f}</p>
+<p><strong>Estimated 10-min Change:</strong> {btc_change:+.2f}% (~${abs(btc_dollar_change):,.0f})</p>
+<p><strong>Classification:</strong> {btc_class.capitalize()}</p>
+<p><strong>Reasons:</strong></p>
+<ul>
+<li>{btc_reasons[0]}</li>
+<li>{btc_reasons[1]}</li>
+</ul>
 
-Reasons:
-- {btc_reasons[0]}
-- {btc_reasons[1]}
+<hr>
 
----
+<h2>Ethereum (ETH)</h2>
+<p><strong>Current:</strong> ${eth_price:,.2f}</p>
+<p><strong>Estimated 10-min Change:</strong> {eth_change:+.2f}% (~${abs(eth_dollar_change):,.0f})</p>
+<p><strong>Classification:</strong> {eth_class.capitalize()}</p>
+<p><strong>Reasons:</strong></p>
+<ul>
+<li>{eth_reasons[0]}</li>
+<li>{eth_reasons[1]}</li>
+</ul>
 
-### **Ethereum (ETH)**
-Current: ${eth_price:,.2f}
-Estimated 10-min Change: {eth_change:+.2f}% (~${abs(eth_dollar_change):,.0f})
-Classification: **{eth_class.capitalize()}**
+<hr>
 
-Reasons:
-- {eth_reasons[0]}
-- {eth_reasons[1]}
+<h2>Overall Sentiment</h2>
+<p>{outlook}</p>
 
----
-
-### **Overall Sentiment**
-{outlook}
-
-*Analysis generated at {datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")} UTC*"""
+<p><em>Analysis generated at {datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")} UTC</em></p>"""
 
     return analysis
 
 
 def generate_simple_analysis(btc_price: float, eth_price: float) -> str:
-    """Generate a simple one-line analysis for basic requests."""
+    """Generate a simple HTML analysis."""
     btc_change, _ = estimate_movement()
     eth_change, _ = estimate_movement()
 
     btc_trend = "bullish" if btc_change > 0.2 else "bearish" if btc_change < -0.2 else "stable"
     eth_trend = "bullish" if eth_change > 0.2 else "bearish" if eth_change < -0.2 else "stable"
 
-    return f"Bitcoin (${btc_price:,.0f}) shows {btc_trend} momentum with {btc_change:+.2f}% movement, while Ethereum (${eth_price:,.0f}) displays {eth_trend} signals at {eth_change:+.2f}%."
+    return f"<p><strong>Bitcoin</strong> (${btc_price:,.0f}) shows <strong>{btc_trend}</strong> momentum with {btc_change:+.2f}% movement, while <strong>Ethereum</strong> (${eth_price:,.0f}) displays <strong>{eth_trend}</strong> signals at {eth_change:+.2f}%.</p>"
 
 
 # ============== API Endpoints ==============
